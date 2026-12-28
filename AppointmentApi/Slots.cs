@@ -23,10 +23,10 @@ static partial class Endpoints
                    s.capacity - count(a.id)::int AS remaining
             FROM schedule s
             LEFT JOIN appointments a ON a.doctor_id=s.doctor_id AND a.slot=s.slot
-                 AND a.visit_date=@day AND a.status <> 'Cancelled'
-            WHERE s.doctor_id=@id AND (@day + s.slot) > (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
+                 AND a.visit_date=CAST(@day AS date) AND a.status <> 'Cancelled'
+            WHERE s.doctor_id=@id AND (CAST(@day AS date) + s.slot) > (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
             GROUP BY s.slot, s.capacity ORDER BY s.slot
-            """, new { id, day });
+            """, new { id, day = Iso(day) });
         return Results.Ok(new { doctorId = id, date = Iso(day), slots });
     }
 }
