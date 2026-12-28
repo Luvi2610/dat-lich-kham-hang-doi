@@ -1,0 +1,25 @@
+server {
+    listen 80;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    root /usr/share/nginx/html;
+    access_log off;
+    add_header Referrer-Policy "no-referrer";
+    add_header X-Content-Type-Options nosniff;
+    add_header Cache-Control "no-store";
+
+    location ~ ^/(doctors|appointments|queues)(/|$) {
+        set $api ${API_URL};
+        proxy_pass $api$request_uri;
+        proxy_http_version 1.1;
+    }
+    location /hubs/ {
+        set $hub ${HUB_URL};
+        proxy_pass $hub$request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 90s;
+    }
+    location / { try_files $uri $uri/ =404; }
+}

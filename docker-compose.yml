@@ -1,0 +1,102 @@
+name: datlichkham09
+
+x-rabbit: &rabbit
+  Rabbit__Host: rabbitmq
+  Rabbit__Port: 5672
+  Rabbit__User: ${RABBIT_USER:-clinic}
+  Rabbit__Password: ${RABBIT_PASSWORD:-demo_queue_only}
+
+x-storage: &storage
+  <<: *rabbit
+  ConnectionStrings__Clinic: "Host=db;Port=5432;Database=${POSTGRES_DB:-clinic};Username=${POSTGRES_USER:-clinic};Password=${POSTGRES_PASSWORD:-demo_db_only};Include Error Detail=false"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clinic}
+      POSTGRES_USER: ${POSTGRES_USER:-clinic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_db_only}
+    volumes:
+      - clinic-db:/var/lib/postgresql/data
+      - ./db/001-schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: clinic-broker
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-clinic}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-demo_queue_only}
+    volumes:
+      - clinic-rabbit:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 8s
+      timeout: 8s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: AppointmentApi/Dockerfile
+    environment:
+      <<: *storage
+      ASPNETCORE_HTTP_PORTS: 8080
+      StaffKey: ${STAFF_KEY:-phongkham09}
+      AllowFutureService: ${ALLOW_FUTURE_SERVICE:-true}
+      SendRequests: true
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: QueueWorker/Dockerfile
+    environment:
+      <<: *storage
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    restart: unless-stopped
+
+  notification:
+    build:
+      context: .
+      dockerfile: NotificationService/Dockerfile
+    environment:
+      <<: *rabbit
+      ASPNETCORE_HTTP_PORTS: 8080
+    depends_on:
+      rabbitmq:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8099}:80"
+    volumes:
+      - ./WebClient/public:/usr/share/nginx/html:ro
+      - ./WebClient/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      API_URL: http://api:8080
+      HUB_URL: http://notification:8080
+    depends_on: [api, notification]
+    restart: unless-stopped
+
+volumes:
+  clinic-db:
+  clinic-rabbit:
