@@ -25,6 +25,7 @@ app.MapGet("/appointments/{id:guid}", Endpoints.Appointment);
 app.MapDelete("/appointments/{id:guid}", Endpoints.Cancel);
 app.MapGet("/queues/{doctorId:int}", Endpoints.Queue);
 app.MapPost("/queues/{doctorId:int}/next", Endpoints.Next);
+app.MapPost("/queues/{doctorId:int}/complete", Endpoints.Complete);
 app.Run();
 
 static partial class Endpoints
