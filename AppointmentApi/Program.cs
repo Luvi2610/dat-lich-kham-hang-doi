@@ -22,6 +22,7 @@ app.MapGet("/doctors", Endpoints.Doctors);
 app.MapGet("/doctors/{id:int}/slots", Endpoints.Slots);
 app.MapPost("/appointments", Endpoints.Book);
 app.MapGet("/appointments/{id:guid}", Endpoints.Appointment);
+app.MapDelete("/appointments/{id:guid}", Endpoints.Cancel);
 app.Run();
 
 static partial class Endpoints
