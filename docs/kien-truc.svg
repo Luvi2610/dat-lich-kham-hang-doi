@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 454" width="1280" height="454" role="img">
+  <title>Kiến trúc đặt lịch khám và hàng đợi</title>
+  <defs>
+    <marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1L11 6 1 11z" fill="#1e5f9e"/>
+    </marker>
+    <style>
+      text {font:22px Arial,sans-serif;fill:#254461;text-anchor:middle}
+      .name {font-weight:700;font-size:25px;fill:#103a66}
+      rect {stroke:#84abcf;stroke-width:2;fill:#eef6ff;rx:15px}
+      .data {fill:#e7f9f4;stroke:#54a997}
+      .service {fill:#fff}
+      .flow {fill:none;stroke:#1e5f9e;stroke-width:3;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect x="14" y="26" width="312" height="110"/>
+  <text x="170" y="72" class="name">Web Client</text><text x="170" y="106">Trình duyệt và Nginx</text>
+  <rect x="484" y="26" width="312" height="110" class="service"/>
+  <text x="640" y="72" class="name">Appointment API</text><text x="640" y="106">Đặt lịch và gọi lượt</text>
+  <rect x="954" y="26" width="312" height="110" class="data"/>
+  <text x="1110" y="72" class="name">PostgreSQL</text><text x="1110" y="106">Lịch, số và outbox</text>
+  <rect x="954" y="318" width="312" height="110" class="service"/>
+  <text x="1110" y="364" class="name">Queue Worker</text><text x="1110" y="398">Cấp số theo ngày</text>
+  <rect x="484" y="318" width="312" height="110" class="data"/>
+  <text x="640" y="364" class="name">RabbitMQ</text><text x="640" y="398">Lệnh và sự kiện</text>
+  <rect x="14" y="318" width="312" height="110" class="service"/>
+  <text x="170" y="364" class="name">Notification Service</text><text x="170" y="398">Gửi theo nhóm</text>
+  <path d="M328 81H478" class="flow"/><text x="405" y="65">REST</text>
+  <path d="M798 81H948" class="flow"/><text x="875" y="65">SQL</text>
+  <path d="M640 138V312" class="flow"/><text x="755" y="218">Yêu cầu cấp số</text><text x="755" y="247">và sự kiện</text>
+  <path d="M798 356H948" class="flow"/><text x="875" y="340">Lệnh</text>
+  <path d="M952 396H802" class="flow"/><text x="875" y="427">Sự kiện</text>
+  <path d="M1110 316V142" class="flow"/><text x="1042" y="235">SQL</text>
+  <path d="M482 373H332" class="flow"/><text x="405" y="357">Sự kiện</text>
+  <path d="M170 316V142" class="flow"/><text x="251" y="235">SignalR</text>
+</svg>
