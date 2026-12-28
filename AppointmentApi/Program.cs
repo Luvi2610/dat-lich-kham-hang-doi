@@ -19,6 +19,7 @@ app.Use(async (context, next) =>
 
 app.MapGet("/doctors", Endpoints.Doctors);
 
+app.MapGet("/doctors/{id:int}/slots", Endpoints.Slots);
 app.Run();
 
 static partial class Endpoints
