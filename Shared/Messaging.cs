@@ -32,6 +32,9 @@ public static class Bus
 // Mở lại kết nối và khai báo hàng đợi khi broker khởi động muộn hoặc khởi động lại.
 public abstract class RabbitService(IConfiguration config, ILogger log) : BackgroundService
 {
+    protected ILogger Logger => log;
+    protected IConfiguration Settings => config;
+
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
         var factory = new ConnectionFactory
@@ -86,7 +89,7 @@ public sealed class OutboxPublisher(NpgsqlDataSource db, IConfiguration config, 
         var row = await conn.QuerySingleOrDefaultAsync<Message>("""
             SELECT id, destination, payload FROM outbox
             WHERE destination = @events OR @sendRequests ORDER BY id LIMIT 1 FOR UPDATE
-            """, new { events = Bus.Events, sendRequests = config.GetValue<bool>("SendRequests") }, tx);
+            """, new { events = Bus.Events, sendRequests = Settings.GetValue<bool>("SendRequests") }, tx);
         if (row is null) return false;
 
         var props = new BasicProperties { Persistent = true, MessageId = row.Id.ToString(), ContentType = "application/json" };
@@ -125,12 +128,12 @@ public abstract class RabbitConsumer<T>(IConfiguration config, ILogger log, stri
             }
             catch (JsonException)
             {
-                log.LogError("Discarding invalid JSON in {Queue}", queue);
+                Logger.LogError("Discarding invalid JSON in {Queue}", queue);
                 await channel.BasicRejectAsync(delivery.DeliveryTag, false, stop);
             }
             catch (Exception ex)
             {
-                log.LogWarning("Will retry {Queue}: {Error}", queue, ex.Message);
+                Logger.LogWarning("Will retry {Queue}: {Error}", queue, ex.Message);
                 // Khi đóng channel, RabbitMQ sẽ giao lại thông điệp chưa ACK.
                 closed.TrySetResult();
             }
