@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>An Tâm • Đặt lịch khám</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/signalr.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM14 8v1m0 3v1m0 3v.2"/></symbol>
+  <symbol id="staff" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8M7 11h2l2-4 2 7 2-4h2"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M6 4H4v5a5 5 0 0 0 10 0V4h-2M6 3v2m6-2v2M9 14v2a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11" r="2.5"/></symbol>
+  <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a href="#book" class="brand"><img src="logo.svg" alt="" width="40" height="40">An Tâm</a>
+    <nav>
+      <a href="#book"><svg><use href="#cal"/></svg>Đặt lịch</a>
+      <a href="#lookup"><svg><use href="#ticket"/></svg>Phiếu hẹn</a>
+      <a href="#staff"><svg><use href="#staff"/></svg>Điều hành</a>
+    </nav>
+    <span id="connection" role="status">Đang kết nối</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 id="title">Đặt lịch khám</h1><p id="subtitle">Chọn bác sĩ và thời gian khám phù hợp.</p></div>
+    <span id="today"></span>
+  </div>
+  <div role="alert" id="error" hidden></div>
+  <div class="grid">
+    <section class="panel" id="choose">
+      <h2><svg><use href="#doc"/></svg>Bác sĩ khám</h2>
+      <div class="pick">
+        <button id="picker" aria-expanded="false" aria-controls="menu">
+          <span class="initials" id="avatar"></span>
+          <span><strong id="doctor">Đang tải danh sách…</strong><small id="specialty"></small></span>
+          <span id="room"></span><svg class="down"><use href="#next"/></svg>
+        </button>
+        <div id="menu" hidden>
+          <input id="search" type="search" placeholder="Tìm bác sĩ, chuyên khoa hoặc phòng…" aria-label="Tìm bác sĩ">
+          <div id="options"></div>
+        </div>
+      </div>
+      <div class="row spaced"><h2><svg><use href="#cal"/></svg>Ngày khám</h2>
+        <div class="pager"><button id="prev" aria-label="Tuần trước"><svg class="back"><use href="#next"/></svg></button>
+          <span id="month"></span><button id="nextWeek" aria-label="Tuần sau"><svg><use href="#next"/></svg></button></div>
+      </div>
+      <div id="days" class="days"></div>
+      <div id="timeBlock">
+        <div class="row spaced"><h2><svg><use href="#time"/></svg>Giờ khám</h2><span class="hint">Giờ Việt Nam</span></div>
+        <div id="slots"></div>
+      </div>
+      <div id="controls" hidden>
+        <h2 class="spaced"><svg><use href="#staff"/></svg>Điều hành phòng khám</h2>
+        <label>Mã nhân viên<input id="key" type="password" autocomplete="off" placeholder="Nhập mã điều hành"></label>
+        <p id="policy"></p>
+        <div class="actions"><button id="call" class="primary">Gọi số tiếp theo</button>
+          <button id="finish" class="secondary">Hoàn tất lượt khám</button></div>
+      </div>
+    </section>
+    <section id="lookup" class="panel" hidden>
+      <h2><svg><use href="#ticket"/></svg>Tra cứu lịch hẹn</h2>
+      <form id="find"><input id="code" aria-label="Mã lịch hẹn" placeholder="Dán mã lịch hẹn" required><button class="primary">Tra cứu</button></form>
+      <div id="receipt" hidden>
+        <div class="row spaced"><div class="hint">SỐ THỨ TỰ CỦA BẠN</div><span id="badge"></span></div>
+        <div id="ticketNo"></div><p id="guidance" role="status"></p>
+        <dl id="detail"></dl>
+        <div class="actions"><button class="secondary" id="copy">Sao chép mã hẹn</button>
+          <button class="danger" id="cancel">Hủy lịch</button></div>
+      </div>
+      <p id="findHint">Mã lịch hẹn được cấp ngay sau khi bạn đặt lịch. Hãy giữ riêng mã này để tra cứu hoặc hủy lịch.</p>
+    </section>
+    <aside>
+      <section id="board" aria-live="polite">
+        <div class="row"><h2><svg><use href="#pulse"/></svg>Hàng đợi</h2><span id="queueRoom"></span></div>
+        <p id="queueFor"></p>
+        <div class="numbers"><div>Đang khám<b id="serving">—</b></div><div>Đang chờ<b id="waiting">—</b></div></div>
+        <div id="line">Đang tải hàng đợi…</div>
+      </section>
+      <section id="patient" class="panel">
+        <h2><svg><use href="#user"/></svg>Thông tin bệnh nhân</h2>
+        <form id="book">
+          <label>Họ và tên<input name="patientName" required minlength="2" maxlength="80" autocomplete="name" placeholder="Nhập họ và tên"></label>
+          <label>Số điện thoại<input name="phone" required type="tel" pattern="0[0-9]{9}" maxlength="10" autocomplete="tel" placeholder="Nhập 10 chữ số" title="10 chữ số, bắt đầu bằng 0"></label>
+          <div class="summary"><svg><use href="#cal"/></svg><strong id="summary">Chưa chọn giờ khám</strong></div>
+          <button id="submit" class="primary" disabled>Xác nhận đặt lịch <svg><use href="#arrow"/></svg></button>
+        </form>
+      </section>
+      <section id="stats" class="panel" hidden><h2>Tiến độ trong ngày</h2><p id="progress"></p><div id="tickets"></div></section>
+    </aside>
+  </div>
+</main>
+<dialog id="confirm"><form method="dialog"><h2>Hủy lịch khám?</h2><p id="cancelText"></p>
+  <div class="actions"><button class="secondary" value="keep">Giữ lịch</button><button class="danger" value="cancel">Xác nhận hủy</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
