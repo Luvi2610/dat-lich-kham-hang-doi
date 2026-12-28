@@ -1,0 +1,9 @@
+**/bin
+**/obj
+.git
+.env
+docs
+tests
+*.md
+.vs
+.idea

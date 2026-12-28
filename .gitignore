@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.env
+*.log
+node_modules/
+TestResults/
+*.local.*

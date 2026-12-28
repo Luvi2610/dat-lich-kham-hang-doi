@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AppointmentApi/AppointmentApi.csproj" />
+  <Project Path="NotificationService/NotificationService.csproj" />
+  <Project Path="QueueWorker/QueueWorker.csproj" />
+  <Project Path="Shared/Shared.csproj" />
+</Solution>
